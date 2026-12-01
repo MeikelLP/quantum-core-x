@@ -422,8 +422,8 @@ public class CommandTests : IAsyncLifetime
     [Fact]
     public async Task PickupGold_AboveIntMaxValue_AddsGoldAsync()
     {
-        var world = await PrepareWorldAsync();
-        world.SpawnEntity(_player);
+        var map = Substitute.For<IMap>();
+        _player.Map = map;
         _player.SetPoint(EPoint.GOLD, 10);
         var groundItem = Substitute.For<IGroundItem>();
         groundItem.Item.Returns(new ItemInstance { ItemId = 1 });
@@ -432,6 +432,7 @@ public class CommandTests : IAsyncLifetime
         await _player.PickupAsync(groundItem);
 
         _player.GetPoint(EPoint.GOLD).Should().Be(2_500_000_010u);
+        map.Received(1).DespawnEntity(groundItem);
     }
 
     [Fact]
